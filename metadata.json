@@ -1,0 +1,9 @@
+{
+  "name": "gaming Arcade",
+  "short_name": "Kestrel",
+  "description": "Play 24 browser games instantly with cloud high scores, global leaderboards, daily challenges, achievements, and offline PWA support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

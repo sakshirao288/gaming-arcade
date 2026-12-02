@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Public player profile and progression stats displayed on leaderboards without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "avatarBg": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "avatarFrame": {
+          "type": "string",
+          "enum": ["none", "cobalt", "amber", "emerald", "slate"]
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "totalXp": {
+          "type": "number"
+        },
+        "gamesPlayedCount": {
+          "type": "number"
+        },
+        "badgeCount": {
+          "type": "number"
+        },
+        "unlockedBadges": {
+          "type": "array"
+        },
+        "featuredBadge": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "avatarBg",
+        "avatarFrame",
+        "bio",
+        "totalXp",
+        "gamesPlayedCount",
+        "badgeCount",
+        "unlockedBadges",
+        "featuredBadge",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateState": {
+      "title": "UserPrivateState",
+      "description": "Private user account data including email, theme preference, audio preference, and daily challenge log.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "soundMuted": {
+          "type": "boolean"
+        },
+        "completedDailyDates": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "darkMode",
+        "soundMuted",
+        "completedDailyDates",
+        "updatedAt"
+      ]
+    },
+    "PersonalGameScore": {
+      "title": "PersonalGameScore",
+      "description": "Per-game personal best score and play count synced per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bestScore": {
+          "type": "number"
+        },
+        "plays": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "gameId",
+        "bestScore",
+        "plays",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Global competitive high-score entry per user per game.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "avatarBg": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "avatarFrame": {
+          "type": "string",
+          "enum": ["none", "cobalt", "amber", "emerald", "slate"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "gameId",
+        "displayName",
+        "avatarId",
+        "avatarBg",
+        "avatarFrame",
+        "score",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityEvent": {
+      "title": "CommunityEvent",
+      "description": "Real-time community milestone notification entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["HIGH_SCORE", "ACHIEVEMENT", "DAILY_CHALLENGE"]
+        },
+        "gameId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarId",
+        "eventType",
+        "gameId",
+        "title",
+        "detail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Public player profile and XP totals for the global leaderboard."
+    },
+    "/user_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateState" },
+      "description": "Private user settings, email, and daily challenge completion history."
+    },
+    "/user_private/{userId}/game_scores/{gameId}": {
+      "schema": { "$ref": "#/entities/PersonalGameScore" },
+      "description": "Private per-game personal best scores and play counts synced per user."
+    },
+    "/leaderboard_scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global per-game leaderboard entries keyed deterministically by gameId__uid."
+    },
+    "/community_feed/{eventId}": {
+      "schema": { "$ref": "#/entities/CommunityEvent" },
+      "description": "Real-time community activity notifications for high scores, badges, and daily challenges."
+    }
+  }
+}

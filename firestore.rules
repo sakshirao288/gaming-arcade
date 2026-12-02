@@ -1,0 +1,241 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidPlayerProfile(data, playerId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'avatarId', 'avatarBg', 'avatarFrame', 'bio',
+        'totalXp', 'gamesPlayedCount', 'badgeCount', 'unlockedBadges',
+        'featuredBadge', 'streakDays', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'avatarId', 'avatarBg', 'avatarFrame', 'bio',
+        'totalXp', 'gamesPlayedCount', 'badgeCount', 'unlockedBadges',
+        'featuredBadge', 'streakDays', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.uid == playerId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidId(data.avatarId) && data.avatarId.size() <= 40
+      && data.avatarBg is string && data.avatarBg.size() >= 4 && data.avatarBg.size() <= 20
+      && data.avatarFrame in ['none', 'cobalt', 'amber', 'emerald', 'slate']
+      && data.bio is string && data.bio.size() <= 160
+      && data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 100000000
+      && data.gamesPlayedCount is number && data.gamesPlayedCount >= 0 && data.gamesPlayedCount <= 100000
+      && data.badgeCount is number && data.badgeCount >= 0 && data.badgeCount <= 50
+      && data.unlockedBadges is list && data.unlockedBadges.size() <= 30
+      && (data.unlockedBadges.size() == 0 || data.unlockedBadges[0] is string)
+      && data.featuredBadge is string && data.featuredBadge.size() <= 40
+      && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateState(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'darkMode', 'soundMuted', 'completedDailyDates', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'email', 'darkMode', 'soundMuted', 'completedDailyDates', 'updatedAt'])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.email is string && data.email.size() <= 160
+      && data.darkMode is bool
+      && data.soundMuted is bool
+      && data.completedDailyDates is list && data.completedDailyDates.size() <= 365
+      && (data.completedDailyDates.size() == 0 || data.completedDailyDates[0] is string)
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalGameScore(data, userId, gameId) {
+      return data.keys().hasAll(['uid', 'gameId', 'bestScore', 'plays', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'gameId', 'bestScore', 'plays', 'updatedAt'])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && isValidId(data.gameId) && data.gameId.size() <= 40
+      && data.gameId == gameId
+      && data.bestScore is number && data.bestScore >= 0 && data.bestScore <= 100000000
+      && data.plays is number && data.plays >= 0 && data.plays <= 1000000
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, scoreId) {
+      return data.keys().hasAll([
+        'uid', 'gameId', 'displayName', 'avatarId', 'avatarBg', 'avatarFrame',
+        'score', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'gameId', 'displayName', 'avatarId', 'avatarBg', 'avatarFrame',
+        'score', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && isValidId(data.gameId) && data.gameId.size() <= 40
+      && scoreId == (data.gameId + '__' + request.auth.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidId(data.avatarId) && data.avatarId.size() <= 40
+      && data.avatarBg is string && data.avatarBg.size() >= 4 && data.avatarBg.size() <= 20
+      && data.avatarFrame in ['none', 'cobalt', 'amber', 'emerald', 'slate']
+      && data.score is number && data.score >= 0 && data.score <= 100000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityEvent(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarId', 'eventType', 'gameId', 'title', 'detail', 'createdAt'])
+      && data.keys().hasOnly(['uid', 'displayName', 'avatarId', 'eventType', 'gameId', 'title', 'detail', 'createdAt'])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && isValidId(data.avatarId) && data.avatarId.size() <= 40
+      && data.eventType in ['HIGH_SCORE', 'ACHIEVEMENT', 'DAILY_CHALLENGE']
+      && data.gameId is string && data.gameId.size() <= 40
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+      && data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 140
+      && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Public Player Profiles (zero PII; used for Global Leaderboard)
+    match /players/{playerId} {
+      allow get: if isValidId(playerId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isVerified()
+        && isValidId(playerId)
+        && isValidPlayerProfile(incoming(), playerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(playerId)
+        && isValidPlayerProfile(incoming(), playerId)
+        && isOwner(playerId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarId', 'avatarBg', 'avatarFrame', 'bio',
+          'totalXp', 'gamesPlayedCount', 'badgeCount', 'unlockedBadges',
+          'featuredBadge', 'streakDays', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Private User State (PII isolated here)
+    match /user_private/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivateState(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivateState(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'darkMode', 'soundMuted', 'completedDailyDates', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /game_scores/{gameId} {
+        allow get: if isValidId(userId) && isValidId(gameId) && isOwner(userId);
+        allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(gameId)
+          && isOwner(userId)
+          && isValidPersonalGameScore(incoming(), userId, gameId)
+          && exists(/databases/$(database)/documents/user_private/$(userId))
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(gameId)
+          && isOwner(userId)
+          && isValidPersonalGameScore(incoming(), userId, gameId)
+          && incoming().uid == existing().uid
+          && incoming().gameId == existing().gameId
+          && incoming().bestScore >= existing().bestScore
+          && incoming().plays >= existing().plays
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['bestScore', 'plays', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // Global Per-Game Leaderboard Entries (publicly readable, zero PII)
+    match /leaderboard_scores/{scoreId} {
+      allow get: if isValidId(scoreId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isVerified()
+        && isValidId(scoreId)
+        && isValidLeaderboardEntry(incoming(), scoreId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(scoreId)
+        && isValidLeaderboardEntry(incoming(), scoreId)
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().gameId == existing().gameId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().score >= existing().score
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarId', 'avatarBg', 'avatarFrame', 'score', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Real-Time Community Notifications Feed (immutable once created)
+    match /community_feed/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if request.query.limit <= 100;
+      allow create: if isVerified()
+        && isValidId(eventId)
+        && isValidCommunityEvent(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}
